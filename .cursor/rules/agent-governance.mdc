@@ -1,0 +1,23 @@
+---
+description: Agent governance guardrails for agesago simulation, multiplayer, and deployment safety
+alwaysApply: true
+---
+
+# Agent Governance Guardrails (`agesago`)
+
+## Simulation & Lockstep Safety
+- **Strict determinism:** Never call `Math.random()`, `Date.now()`, `performance.now()`, or locale-dependent sorting inside `src/sim/` or `src/ai/` gameplay state transitions. All randomness must flow through seeded deterministic PRNGs.
+- **Protocol & Save versioning:**
+  - Any change that alters deterministic outcomes for identical inputs (mapgen, combat stats, unit costs, pathing, AI decisions, commands) MUST bump `NETWORK_VERSION` in `src/network/protocol.ts`.
+  - Any incompatible change to `SaveData` MUST bump `SAVE_VERSION` in `src/core/saveVersion.ts` and preserve validation in `deserializeWorld`.
+- **Untrusted network input:** Every multiplayer command and client message must be validated in `src/network/protocol.ts` (`validCommand`, `validConfig`, `validClientMessage`) before reaching `World`.
+
+## Data, Secrets & Deployment Safety
+- **No secrets or real PII:** Never commit SSH keys, API tokens, `.env` secrets, or real player logs. `.cache/` artifacts stay untracked.
+- **Deploy via CI only:** Production deploys to `agesago.jedm.dev` happen exclusively through `.github/workflows/ci.yml` on `main`. Never rsync or modify production hosts directly from an agent session.
+- **Relay service safety:** Never stop, restart, or kill running services on Forge (`agesago-relay.service` or other agents' processes).
+
+## Git & Workspace Discipline
+- **No destructive git commands:** Never run `git reset --hard`, `git clean -fd`, `git push --force`, or `--no-verify`.
+- **Preserve dirty checkouts:** Work in dedicated Orca worktrees; never overwrite or discard uncommitted changes in `/home/jed/code/agesago`.
+- **Verification gate:** Run `npm run eval:offline` for fast feedback and `npm run verify` before declaring a task ready to merge.

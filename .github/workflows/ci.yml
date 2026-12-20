@@ -30,6 +30,8 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm run typecheck
+      - run: npm run eval:offline
       # Bound concurrent simulation suites to avoid worker RPC timeouts under runner load:
       # 2 on a hosted runner, 6 (a quarter of the cores) on forge, which also runs agents.
       - run: npm test -- --maxWorkers=${{ runner.environment == 'github-hosted' && '2' || '6' }}

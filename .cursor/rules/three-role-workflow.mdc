@@ -1,0 +1,24 @@
+---
+description: Three-role Planner / Implementer / Adversarial Reviewer workflow for agesago
+alwaysApply: true
+---
+
+# Three-Role Engineering Workflow (`agesago`)
+
+For any non-trivial change (simulation rules, lockstep protocol, save serialization, mapgen, AI behavior, balance, or UI/input), separate work into three explicit roles:
+
+1. **Planner**
+   - Define exact scope, affected invariants (lockstep determinism, `NETWORK_VERSION`, `SAVE_VERSION`, unit counters, map symmetry), and acceptance criteria before editing code.
+   - Identify which golden eval cases in `evals/fixtures/golden-cases.ts` must be added or updated.
+
+2. **Implementer**
+   - Make minimal, focused edits in an isolated Orca worktree.
+   - Run `npm run eval:offline` and `npm run typecheck` continuously during iteration.
+   - Never weaken assertions, skip tests, or bypass protocol/save validation to force a green run.
+
+3. **Adversarial Reviewer**
+   - Independently inspect the diff for:
+     - **Desync vectors:** non-deterministic math, `Math.random()`, wall-clock time (`Date.now()` / `performance.now()`), or unstable iteration order inside `src/sim/` or `src/ai/`.
+     - **Protocol / Save breaks:** changes to wire commands, mapgen, or serialized fields without bumping `NETWORK_VERSION` or `SAVE_VERSION` and updating validators.
+     - **Security / Exploit vectors:** malformed network inputs, prototype-pollution keys, NaN/Infinity/negative resource values, or unbounded command floods.
+   - Require a clean `npm run verify` run (`.cache/verify/report.json` with `overallPass: true`) before committing or merging.

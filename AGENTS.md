@@ -12,3 +12,18 @@
   responsibilities and must preserve the task's authority and safety limits.
 - Do not silently substitute native subagents, raw agent CLI processes, or
   unmanaged worktrees when Orca can do the job.
+
+## Eval-Driven Verification & Guardrails
+
+- **Fast offline evals (`npm run eval:offline`):** Runs deterministic synthetic
+  golden fixtures against real `agesago` modules (multiplayer protocol safety,
+  lockstep determinism & divergence detection, save/load round-trip & corruption
+  rejection, civ/tech/mapgen contracts, core combat counter invariants, and AI
+  harness determinism). Writes `.cache/evals/offline-scorecard.json`.
+- **Full verification harness (`npm run verify`):** Runs hygiene/secret scan,
+  strict TypeScript typecheck (`tsc`), offline evals, full Vitest unit suite,
+  and Vite production build. Writes `.cache/verify/report.json`.
+- **Rules:** Follow `.cursor/rules/three-role-workflow.mdc` (Planner /
+  Implementer / Adversarial Reviewer) and `.cursor/rules/agent-governance.mdc`
+  (lockstep determinism, `NETWORK_VERSION`/`SAVE_VERSION` discipline, no secrets,
+  no destructive git operations, deploy via CI only).
